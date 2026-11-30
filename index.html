@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office Secret Santa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, office-friendly; short sentences
+   IDEA: a folded-paper name draw from a Santa hat
+   PICTURE: the hat of folded slips you tap, which flips into a gift tag
+   COLOUR and TYPE: holly green field, berry red action, gold tag string; Young Serif + Figtree
+   LAYOUT: one calm column, header band with date/budget, then the step you're on */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f3ee,#0b1f18);--card:light-dark(#fff,#123128);--ink:light-dark(#1c1512,#f3ede4);
+  --muted:light-dark(#6b5f58,#a9b8ae);--line:light-dark(#e6ddd3,#24483c);
+  --green:#0f3d2e;--red:#c8102e;--red2:#9e0c24;--gold:#e8b04b;--paper:light-dark(#fffaf0,#f4ead6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.top{background:var(--green);color:#fff;padding:28px max(5vw,16px) 64px;position:relative;overflow:hidden}
+.top svg.snow{position:absolute;inset:0;width:100%;height:100%;opacity:.18;pointer-events:none}
+.top .in{max-width:620px;margin:auto;position:relative}
+.top h1{font-size:clamp(32px,7vw,48px)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:99px;font-size:14px;white-space:nowrap}
+.chip b{color:var(--gold);font-weight:600}
+main{max-width:620px;margin:-40px auto 40px;padding:0 16px;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,32px);box-shadow:0 10px 30px -18px rgba(0,0,0,.35);margin-bottom:18px}
+.card h2{font-size:28px;margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 20px}
+.tabs{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:12px;margin-bottom:22px}
+.tabs button{flex:1;border:0;background:none;padding:10px;border-radius:9px;font:600 15px Figtree,sans-serif;color:var(--muted);cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.hint{font-weight:400;color:var(--muted)}
+input{width:100%;font:16px Figtree,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px;border-color:transparent}
+.wish{display:flex;gap:8px;margin-bottom:8px}
+.wish button{flex:none;width:46px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;padding:12px 20px;font:600 16px Figtree,sans-serif;cursor:pointer;min-height:48px;background:var(--red);color:#fff}
+.btn:hover{background:var(--red2)}.btn[disabled]{opacity:.55;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{background:var(--bg)}
+.btn.small{min-height:40px;padding:8px 14px;font-size:14px}
+.full{width:100%;margin-top:22px}
+.err{background:light-dark(#fde8ea,#3a1218);color:light-dark(#8a0c20,#ffb3be);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:15px}
+.ok{background:light-dark(#e6f3ec,#123d2c);color:light-dark(#0f5132,#a8e6c4);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.who{font-size:14px;color:var(--muted)}
+ul.list{margin:8px 0 0;padding-left:20px}ul.list li{margin:4px 0}
+.empty{color:var(--muted);font-style:italic}
+/* the hat */
+.hat{position:relative;margin:8px auto 0;max-width:420px}
+.slips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:22px 18px 30px;background:radial-gradient(120% 90% at 50% 0,#e1213f,#8f0a1f);border-radius:20px 20px 120px 120px / 20px 20px 50px 50px;box-shadow:inset 0 -14px 0 rgba(0,0,0,.15)}
+.hatband{height:34px;background:#fff;border-radius:18px;margin:-6px 6px 0;box-shadow:0 6px 14px -6px rgba(0,0,0,.3);background-image:radial-gradient(circle at 10px 10px,#efefef 3px,transparent 4px);background-size:22px 18px}
+.slip{aspect-ratio:4/3;border:0;border-radius:6px;background:var(--paper);cursor:pointer;position:relative;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .2s;font:600 13px Figtree,sans-serif;color:#9c8a6b}
+.slip::after{content:"";position:absolute;left:8%;right:8%;top:50%;border-top:1.5px dashed #d8c9a8}
+.slip:nth-child(odd){transform:rotate(-4deg)}.slip:nth-child(3n){transform:rotate(5deg)}
+.slip:hover{transform:translateY(-6px) rotate(0)}
+.slip.chosen{animation:lift .9s ease-in-out infinite alternate}
+@keyframes lift{to{transform:translateY(-14px) rotate(-3deg) scale(1.06)}}
+/* gift tag reveal */
+.tag{position:relative;background:var(--paper);color:#2a1d12;border-radius:14px;padding:28px 24px 24px;margin-top:6px;border:2px solid var(--gold);animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+.tag::before{content:"";position:absolute;top:12px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--card);border:2px solid var(--gold)}
+.tag .to{font-size:14px;color:#7a6a55;text-align:center;margin-top:10px}
+.tag h3{font-size:clamp(32px,8vw,44px);text-align:center;color:var(--red2);margin:2px 0 14px}
+.tag ul{padding-left:20px;margin:0}.tag li{margin:6px 0}
+@keyframes pop{from{transform:scale(.6) rotate(-8deg);opacity:0}}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.names span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+td,th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:600}
+.pill{font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill.y{background:light-dark(#e6f3ec,#123d2c);color:light-dark(#0f5132,#a8e6c4)}
+.pill.n{background:var(--bg);color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.switch{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:600}
+.switch input{width:22px;height:22px;min-height:0}
+footer{text-align:center;padding:10px 16px 40px;font-size:14px;color:var(--muted)}
+footer button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;min-height:44px}
+[hidden]{display:none!important}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="snow" aria-hidden="true"><defs><pattern id="sn" width="90" height="90" patternUnits="userSpaceOnUse"><circle cx="12" cy="18" r="2.2" fill="#fff"/><circle cx="58" cy="9" r="1.5" fill="#fff"/><circle cx="40" cy="52" r="2.6" fill="#fff"/><circle cx="78" cy="70" r="1.8" fill="#fff"/><circle cx="20" cy="76" r="1.3" fill="#fff"/></pattern></defs><rect width="100%" height="100%" fill="url(#sn)"/></svg>
+  <div class="in">
+    <h1 id="title">Office Secret Santa</h1>
+    <div class="facts" id="facts"></div>
+  </div>
+</header>
+
+<main>
+  <!-- signed out -->
+  <section class="card" id="auth">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabJoin" aria-selected="true">I'm new, join</button>
+      <button role="tab" id="tabIn" aria-selected="false">I've joined, sign in</button>
+    </div>
+    <form id="joinForm">
+      <h2>Join the draw</h2>
+      <p class="sub">Tell your Secret Santa what you'd love. Only the person who draws you will see this list.</p>
+      <label for="jName">Your name</label><input id="jName" autocomplete="name" required maxlength="60">
+      <label for="jEmail">Work email <span class="hint">· for your weekly reminders</span></label><input id="jEmail" type="email" autocomplete="email" required>
+      <label for="jPin">Choose a PIN <span class="hint">· 4 to 8 digits, you'll sign in with it</span></label><input id="jPin" inputmode="numeric" pattern="\d{4,8}" type="password" autocomplete="new-password" required>
+      <label>Gift ideas <span class="hint">· one per box</span></label>
+      <div id="jWishes"></div>
+      <button type="button" class="btn ghost small" id="jAdd">+ Add another idea</button>
+      <button class="btn full" id="jGo">Join Secret Santa</button>
+      <div id="jMsg"></div>
+    </form>
+    <form id="inForm" hidden>
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to draw your person, see their wishlist, or edit your own.</p>
+      <label for="iEmail">Work email</label><input id="iEmail" type="email" autocomplete="email" required>
+      <label for="iPin">PIN</label><input id="iPin" inputmode="numeric" type="password" autocomplete="current-password" required>
+      <button class="btn full" id="iGo">Sign in</button>
+      <div id="iMsg"></div>
+    </form>
+  </section>
+
+  <!-- signed in -->
+  <section id="home" hidden>
+    <div class="card" id="drawCard"></div>
+    <div class="card">
+      <div class="row"><h2>Your wishlist</h2><span class="who" id="meWho"></span></div>
+      <p class="sub">Your Secret Santa sees this. You can change it any time, they'll see the update.</p>
+      <div id="mWishes"></div>
+      <button type="button" class="btn ghost small" id="mAdd">+ Add another idea</button>
+      <button class="btn full" id="mSave">Save wishlist</button>
+      <div id="mMsg"></div>
+    </div>
+    <p style="text-align:center"><button class="btn ghost small" id="out">Sign out</button></p>
+  </section>
+
+  <!-- organiser -->
+  <section class="card" id="admin" hidden>
+    <div class="row"><h2>Organiser</h2><button class="btn ghost small" id="aClose">Close</button></div>
+    <div id="aLogin">
+      <p class="sub">Enter the organiser code to manage the event.</p>
+      <label for="aCode">Organiser code</label><input id="aCode" autocomplete="off">
+      <button class="btn full" id="aGo">Open organiser tools</button>
+    </div>
+    <div id="aPanel" hidden>
+      <div class="grid2">
+        <div><label for="aName">Event name</label><input id="aName"></div>
+        <div><label for="aBudget">Budget</label><input id="aBudget"></div>
+        <div><label for="aDate">Exchange date</label><input id="aDate" type="date"></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="aOpen"> Draw is open <span class="hint">(this closes sign-ups)</span></label>
+      <div class="row" style="margin-top:18px">
+        <button class="btn" id="aSave">Save settings</button>
+        <button class="btn ghost" id="aMail">Send reminder emails now</button>
+      </div>
+      <div id="aMsg"></div>
+      <h3 style="font-size:22px;margin-top:26px">People (<span id="aCount">0</span>)</h3>
+      <p class="sub" style="margin:4px 0 0">You can see who has drawn, never who they drew.</p>
+      <table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Status</th><th></th></tr></thead><tbody id="aRows"></tbody></table>
+    </div>
+  </section>
+</main>
+<footer><button id="openAdmin">Organiser tools</button></footer>
+
+<script>
+{
+const URL_ = 'https://nvexspkyfxgiddeqraot.supabase.co/rest/v1/rpc/';
+const KEY = 'sb_publishable_BFUsLBBXUtsq09u8X482lg_Rj1tlxrD';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+async function rpc(fn, args = {}) {
+  const r = await fetch(URL_ + fn, {method:'POST', headers:{apikey:KEY, 'Content-Type':'application/json'}, body:JSON.stringify(args)});
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(j?.message || 'Something went wrong. Please try again.');
+  return j;
+}
+const msg = (el, text, ok) => { $(el).innerHTML = text ? `<div class="${ok?'ok':'err'}">${esc(text)}</div>` : ''; };
+async function busy(btn, fn) { btn.disabled = true; try { await fn(); } finally { btn.disabled = false; } }
+
+let status = null, creds = store.get('ss_creds'), me = null, adminCode = null;
+
+// wishlist editor -------------------------------------------------------
+function wishEditor(boxId, items) {
+  const box = $(boxId);
+  const add = v => {
+    const d = document.createElement('div'); d.className = 'wish';
+    const i = document.createElement('input'); i.value = v || ''; i.maxLength = 200; i.placeholder = 'e.g. A good book, size M hoodie, scented candle';
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ghost small'; x.textContent = '×'; x.setAttribute('aria-label','Remove idea');
+    x.onclick = () => { d.remove(); if (!box.children.length) add(''); };
+    d.append(i, x); box.append(d); return i;
+  };
+  box.innerHTML = ''; (items?.length ? items : ['', '']).forEach(add);
+  return { add: () => add('').focus(), values: () => [...box.querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean) };
+}
+const jW = wishEditor('jWishes'); $('jAdd').onclick = jW.add;
+let mW = wishEditor('mWishes'); $('mAdd').onclick = () => mW.add();
+
+// header ----------------------------------------------------------------
+function fmtDate(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'long'}); }
+function daysTo(d) { const t = new Date(d + 'T00:00:00'), n = new Date(); n.setHours(0,0,0,0); return Math.round((t - n) / 864e5); }
+function renderHeader() {
+  if (!status) return;
+  $('title').textContent = status.event_name; document.title = status.event_name;
+  const left = daysTo(status.exchange_date);
+  const when = left > 1 ? `${left} days to go` : left === 1 ? 'Tomorrow!' : left === 0 ? 'Today!' : 'Done for this year';
+  $('facts').innerHTML = [
+    `Exchange <b>${esc(fmtDate(status.exchange_date))}</b>`, `Budget <b>${esc(status.budget)}</b>`,
+    `<b>${esc(when)}</b>`, `<b>${status.joined}</b> joined`
+  ].map(t => `<span class="chip">${t}</span>`).join('');
+}
+async function loadStatus() { try { status = await rpc('ss_status'); renderHeader(); } catch {} }
+
+// auth tabs -------------------------------------------------------------
+function tab(join) {
+  $('tabJoin').setAttribute('aria-selected', join); $('tabIn').setAttribute('aria-selected', !join);
+  $('joinForm').hidden = !join; $('inForm').hidden = join;
+}
+$('tabJoin').onclick = () => tab(true); $('tabIn').onclick = () => tab(false);
+
+$('joinForm').onsubmit = e => { e.preventDefault(); busy($('jGo'), async () => {
+  msg('jMsg');
+  const pin = $('jPin').value.trim();
+  if (!/^\d{4,8}$/.test(pin)) return msg('jMsg', 'Your PIN must be 4 to 8 digits.');
+  if (!jW.values().length) return msg('jMsg', 'Add at least one gift idea so your Santa has a clue.');
+  try {
+    me = await rpc('ss_register', {p_name:$('jName').value, p_email:$('jEmail').value, p_pin:pin, p_wishes:jW.values()});
+    creds = {email: $('jEmail').value.trim().toLowerCase(), pin}; store.set('ss_creds', creds);
+    await loadStatus(); showHome();
+  } catch (err) { msg('jMsg', err.message); }
+}); };
+
+$('inForm').onsubmit = e => { e.preventDefault(); busy($('iGo'), async () => {
+  msg('iMsg');
+  try {
+    const c = {email: $('iEmail').value.trim().toLowerCase(), pin: $('iPin').value.trim()};
+    me = await rpc('ss_me', {p_email:c.email, p_pin:c.pin});
+    creds = c; store.set('ss_creds', creds); showHome();
+  } catch (err) { msg('iMsg', err.message); }
+}); };
+
+$('out').onclick = () => { creds = me = null; store.set('ss_creds', null); $('home').hidden = true; $('auth').hidden = false; tab(false); };
+
+// signed-in home --------------------------------------------------------
+function showHome() {
+  $('auth').hidden = true; $('home').hidden = false;
+  $('meWho').textContent = me.name;
+  mW = wishEditor('mWishes', me.wishes);
+  renderDraw();
+}
+
+function renderDraw(justDrew) {
+  const c = $('drawCard');
+  if (me.match) {
+    const w = me.match.wishes;
+    c.innerHTML = `<h2>${justDrew ? 'You drew…' : 'Your Secret Santa person'}</h2>
+      <p class="sub">Keep it secret. We'll email you a reminder every Monday until the exchange.</p>
+      <div class="tag"><div class="to">To:</div><h3>${esc(me.match.name)}</h3>
+      ${w.length ? `<b>They'd love:</b><ul>${w.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="empty">No gift ideas yet. Check back later, they may add some.</p>`}</div>
+      <button class="btn ghost small full" id="refresh">Refresh their wishlist</button>`;
+    $('refresh').onclick = () => busy($('refresh'), async () => { try { me = await rpc('ss_me', {p_email:creds.email, p_pin:creds.pin}); renderDraw(); } catch (e) { alertIn(c, e.message); } });
+    return;
+  }
+  if (!status?.draw_open) {
+    c.innerHTML = `<h2>You're in!</h2>
+      <p class="sub">The draw opens once everyone has joined. Come back then, or wait for the email nudge.</p>
+      <b>${status?.joined ?? ''} people have joined so far:</b>
+      <div class="names">${(status?.names || []).map(n => `<span>${esc(n)}</span>`).join('')}</div>`;
+    return;
+  }
+  c.innerHTML = `<h2>Pick a slip from the hat</h2>
+    <p class="sub">Every slip is folded, so no peeking. Tap one to draw your person. You can't get yourself.</p>
+    <div class="hat"><div class="hatband"></div><div class="slips">${Array.from({length:9}, (_, i) => `<button class="slip" aria-label="Folded slip ${i+1}"></button>`).join('')}</div></div>
+    <div id="dMsg"></div>`;
+  c.querySelectorAll('.slip').forEach(s => s.onclick = async () => {
+    c.querySelectorAll('.slip').forEach(x => x.disabled = true);
+    s.classList.add('chosen');
+    try {
+      const [res] = await Promise.all([rpc('ss_draw', {p_email:creds.email, p_pin:creds.pin}), new Promise(r => setTimeout(r, 1400))]);
+      me = res; loadStatus(); renderDraw(true);
+    } catch (e) { s.classList.remove('chosen'); c.querySelectorAll('.slip').forEach(x => x.disabled = false); msg('dMsg', e.message); }
+  });
+}
+function alertIn(el, t) { const d = document.createElement('div'); d.className = 'err'; d.textContent = t; el.append(d); }
+
+$('mSave').onclick = () => busy($('mSave'), async () => {
+  msg('mMsg');
+  try { me = await rpc('ss_update_wishes', {p_email:creds.email, p_pin:creds.pin, p_wishes:mW.values()}); msg('mMsg', 'Saved. Your Santa will see the new list.', true); }
+  catch (e) { msg('mMsg', e.message); }
+});
+
+// organiser -------------------------------------------------------------
+$('openAdmin').onclick = () => { $('admin').hidden = false; $('admin').scrollIntoView({behavior:'smooth'}); };
+$('aClose').onclick = () => { $('admin').hidden = true; };
+function renderAdmin(d) {
+  $('aLogin').hidden = true; $('aPanel').hidden = false;
+  $('aName').value = d.settings.event_name; $('aBudget').value = d.settings.budget;
+  $('aDate').value = d.settings.exchange_date; $('aOpen').checked = d.settings.draw_open;
+  $('aCount').textContent = d.people.length;
+  const drawn = d.people.filter(p => p.has_drawn).length;
+  $('aRows').innerHTML = d.people.map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.email)}</td>
+    <td>${p.has_drawn ? '<span class="pill y">Has drawn</span>' : '<span class="pill n">Not drawn</span>'} ${p.locked ? '<span class="pill n">PIN locked</span>' : ''} ${p.wish_count ? '' : '<span class="pill n">No ideas</span>'}</td>
+    <td><button class="btn ghost small" data-pin="${esc(p.id)}">Reset PIN</button> ${d.settings.draw_open ? '' : `<button class="btn ghost small" data-del="${esc(p.id)}">Remove</button>`}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="empty">No one has joined yet.</td></tr>';
+  if (d.settings.draw_open) msg('aMsg', `${drawn} of ${d.people.length} have drawn.`, true);
+  $('aRows').querySelectorAll('[data-pin]').forEach(b => b.onclick = () => {
+    const td = b.parentElement; td.innerHTML = `<div class="wish"><input inputmode="numeric" placeholder="New PIN" aria-label="New PIN"><button class="btn small">Set</button></div>`;
+    td.querySelector('button').onclick = async () => { try { renderAdmin(await rpc('ss_admin_reset_pin', {p_code:adminCode, p_id:b.dataset.pin, p_pin:td.querySelector('input').value.trim()})); msg('aMsg', 'PIN reset. Tell them the new one in person.', true); } catch (e) { msg('aMsg', e.message); } };
+  });
+  $('aRows').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (b.dataset.sure) { try { renderAdmin(await rpc('ss_admin_remove', {p_code:adminCode, p_id:b.dataset.del})); } catch (e) { msg('aMsg', e.message); } }
+    else { b.dataset.sure = 1; b.textContent = 'Tap again to remove'; }
+  });
+}
+$('aGo').onclick = () => busy($('aGo'), async () => {
+  try { adminCode = $('aCode').value.trim(); renderAdmin(await rpc('ss_admin_overview', {p_code:adminCode})); msg('aMsg'); }
+  catch (e) { msg('aMsg', e.message); $('aLogin').append($('aMsg')); }
+});
+$('aSave').onclick = () => busy($('aSave'), async () => {
+  try {
+    const d = await rpc('ss_admin_settings', {p_code:adminCode, p_event_name:$('aName').value, p_exchange_date:$('aDate').value || null, p_budget:$('aBudget').value, p_draw_open:$('aOpen').checked});
+    renderAdmin(d); msg('aMsg', d.settings.draw_open ? 'Saved. The draw is open, people can pick now.' : 'Saved.', true); loadStatus();
+  } catch (e) { msg('aMsg', e.message); }
+});
+$('aMail').onclick = () => busy($('aMail'), async () => {
+  try { await rpc('ss_admin_send_now', {p_code:adminCode}); msg('aMsg', 'Reminder emails are on their way.', true); } catch (e) { msg('aMsg', e.message); }
+});
+
+// start -----------------------------------------------------------------
+(async () => {
+  await loadStatus();
+  if (status?.draw_open) tab(false);
+  if (creds) { try { me = await rpc('ss_me', {p_email:creds.email, p_pin:creds.pin}); showHome(); } catch { store.set('ss_creds', null); } }
+})();
+}
+</script>
+</body>
+</html>
