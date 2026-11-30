@@ -69,6 +69,15 @@ ul.list{margin:8px 0 0;padding-left:20px}ul.list li{margin:4px 0}
 .tag h3{font-size:clamp(32px,8vw,44px);text-align:center;color:var(--red2);margin:2px 0 14px}
 .tag ul{padding-left:20px;margin:0}.tag li{margin:6px 0}
 @keyframes pop{from{transform:scale(.6) rotate(-8deg);opacity:0}}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 16px;font:500 15px Figtree,sans-serif;cursor:pointer;min-height:44px}
+.pick button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.pick button:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.names span.wait{border-style:dashed;color:var(--muted)}
+.names span.in{background:light-dark(#e6f3ec,#123d2c);border-color:transparent}
+.bar{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:var(--green)}
+.branch{border-top:1px solid var(--line);padding-top:18px;margin-top:22px}
+.addrow{display:flex;gap:8px;margin-top:10px}.addrow button{flex:none}
 .names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .names span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:14px}
 table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
@@ -106,7 +115,12 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
     <form id="joinForm">
       <h2>Join the draw</h2>
       <p class="sub">Tell your Secret Santa what you'd love. Only the person who draws you will see this list.</p>
-      <label for="jName">Your name</label><input id="jName" autocomplete="name" required maxlength="60">
+      <label>Your branch</label>
+      <div class="pick" id="jBranches"></div>
+      <div id="jNameWrap" hidden>
+        <label>Tap your name</label>
+        <div class="pick" id="jNames"></div>
+      </div>
       <label for="jEmail">Work email <span class="hint">· for your weekly reminders</span></label><input id="jEmail" type="email" autocomplete="email" required>
       <label for="jPin">Choose a PIN <span class="hint">· 4 to 8 digits, you'll sign in with it</span></label><input id="jPin" inputmode="numeric" pattern="\d{4,8}" type="password" autocomplete="new-password" required>
       <label>Gift ideas <span class="hint">· one per box</span></label>
@@ -153,15 +167,13 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
         <div><label for="aBudget">Budget</label><input id="aBudget"></div>
         <div><label for="aDate">Exchange date</label><input id="aDate" type="date"></div>
       </div>
-      <label class="switch"><input type="checkbox" id="aOpen"> Draw is open <span class="hint">(this closes sign-ups)</span></label>
       <div class="row" style="margin-top:18px">
         <button class="btn" id="aSave">Save settings</button>
         <button class="btn ghost" id="aMail">Send reminder emails now</button>
       </div>
       <div id="aMsg"></div>
-      <h3 style="font-size:22px;margin-top:26px">People (<span id="aCount">0</span>)</h3>
-      <p class="sub" style="margin:4px 0 0">You can see who has drawn, never who they drew.</p>
-      <table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Status</th><th></th></tr></thead><tbody id="aRows"></tbody></table>
+      <p class="sub" style="margin:22px 0 0">Each branch draws on its own. A branch opens by itself once everyone in it has joined. You can see who has drawn, never who they drew.</p>
+      <div id="aBranches"></div>
     </div>
   </section>
 </main>
@@ -212,10 +224,24 @@ function renderHeader() {
   const when = left > 1 ? `${left} days to go` : left === 1 ? 'Tomorrow!' : left === 0 ? 'Today!' : 'Done for this year';
   $('facts').innerHTML = [
     `Exchange <b>${esc(fmtDate(status.exchange_date))}</b>`, `Budget <b>${esc(status.budget)}</b>`,
-    `<b>${esc(when)}</b>`, `<b>${status.joined}</b> joined`
+    `<b>${esc(when)}</b>`, `<b>${status.joined}</b> of ${status.total} joined`
   ].map(t => `<span class="chip">${t}</span>`).join('');
 }
-async function loadStatus() { try { status = await rpc('ss_status'); renderHeader(); } catch {} }
+async function loadStatus() { try { status = await rpc('ss_status'); renderHeader(); renderPicker(); } catch {} }
+
+// pick branch, then your name ----------------------------------------------
+let pickBranch = null, pickName = null;
+function renderPicker() {
+  const bs = status?.branches || [];
+  $('jBranches').innerHTML = bs.map(b => `<button type="button" data-b="${esc(b.name)}" aria-pressed="${b.name === pickBranch}">${esc(b.name)}</button>`).join('');
+  $('jBranches').querySelectorAll('button').forEach(x => x.onclick = () => { pickBranch = x.dataset.b; pickName = null; renderPicker(); });
+  const b = bs.find(x => x.name === pickBranch);
+  $('jNameWrap').hidden = !b;
+  if (!b) return;
+  $('jNames').innerHTML = b.people.map(p => `<button type="button" data-n="${esc(p.name)}" aria-pressed="${p.name === pickName}" ${p.joined ? 'disabled title="Already joined"' : ''}>${esc(p.name)}</button>`).join('')
+    + `<p class="hint" style="width:100%;margin:4px 0 0">Crossed-out names have already joined. Name missing? Ask the organiser to add you.</p>`;
+  $('jNames').querySelectorAll('button').forEach(x => x.onclick = () => { pickName = x.dataset.n; renderPicker(); });
+}
 
 // auth tabs -------------------------------------------------------------
 function tab(join) {
@@ -230,7 +256,8 @@ $('joinForm').onsubmit = e => { e.preventDefault(); busy($('jGo'), async () => {
   if (!/^\d{4,8}$/.test(pin)) return msg('jMsg', 'Your PIN must be 4 to 8 digits.');
   if (!jW.values().length) return msg('jMsg', 'Add at least one gift idea so your Santa has a clue.');
   try {
-    me = await rpc('ss_register', {p_name:$('jName').value, p_email:$('jEmail').value, p_pin:pin, p_wishes:jW.values()});
+    if (!pickBranch || !pickName) return msg('jMsg', 'Pick your branch and tap your name first.');
+    me = await rpc('ss_claim', {p_branch:pickBranch, p_name:pickName, p_email:$('jEmail').value, p_pin:pin, p_wishes:jW.values()});
     creds = {email: $('jEmail').value.trim().toLowerCase(), pin}; store.set('ss_creds', creds);
     await loadStatus(); showHome();
   } catch (err) { msg('jMsg', err.message); }
@@ -262,16 +289,23 @@ function renderDraw(justDrew) {
     c.innerHTML = `<h2>${justDrew ? 'You drew…' : 'Your Secret Santa person'}</h2>
       <p class="sub">Keep it secret. We'll email you a reminder every Monday until the exchange.</p>
       <div class="tag"><div class="to">To:</div><h3>${esc(me.match.name)}</h3>
-      ${w.length ? `<b>They'd love:</b><ul>${w.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="empty">No gift ideas yet. Check back later, they may add some.</p>`}</div>
+      ${!me.match.joined ? `<p class="empty">${esc(me.match.name)} hasn't joined yet, so no gift ideas so far. We'll email you the moment they add some.</p>`
+        : w.length ? `<b>They'd love:</b><ul>${w.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="empty">No gift ideas yet.</p>`}</div>
       <button class="btn ghost small full" id="refresh">Refresh their wishlist</button>`;
     $('refresh').onclick = () => busy($('refresh'), async () => { try { me = await rpc('ss_me', {p_email:creds.email, p_pin:creds.pin}); renderDraw(); } catch (e) { alertIn(c, e.message); } });
     return;
   }
-  if (!status?.draw_open) {
-    c.innerHTML = `<h2>You're in!</h2>
-      <p class="sub">The draw opens once everyone has joined. Come back then, or wait for the email nudge.</p>
-      <b>${status?.joined ?? ''} people have joined so far:</b>
-      <div class="names">${(status?.names || []).map(n => `<span>${esc(n)}</span>`).join('')}</div>`;
+  if (!me.draw_open) {
+    const b = (status?.branches || []).find(x => x.name === me.branch);
+    const ppl = b?.people || [], done = ppl.filter(p => p.joined).length;
+    c.innerHTML = `<h2>You're in! Waiting on ${me.waiting_on.length} more</h2>
+      <p class="sub">The ${esc(me.branch)} draw opens by itself once everyone in your branch has joined, so whoever you pick will already have their gift ideas in. We'll email you.</p>
+      <div class="bar"><i style="width:${ppl.length ? Math.round(done / ppl.length * 100) : 0}%"></i></div>
+      <div class="who">${done} of ${ppl.length} joined in ${esc(me.branch)}</div>
+      <div class="names">${ppl.map(p => `<span class="${p.joined ? 'in' : 'wait'}">${esc(p.name)}${p.joined ? ' ✓' : ''}</span>`).join('')}</div>
+      <p class="hint" style="margin-top:12px">Dashed names haven't joined yet. Give them a nudge!</p>
+      <button class="btn ghost small full" id="recheck">Check again</button>`;
+    $('recheck').onclick = () => busy($('recheck'), async () => { try { await loadStatus(); me = await rpc('ss_me', {p_email:creds.email, p_pin:creds.pin}); renderDraw(); } catch (e) { alertIn(c, e.message); } });
     return;
   }
   c.innerHTML = `<h2>Pick a slip from the hat</h2>
@@ -301,21 +335,34 @@ $('aClose').onclick = () => { $('admin').hidden = true; };
 function renderAdmin(d) {
   $('aLogin').hidden = true; $('aPanel').hidden = false;
   $('aName').value = d.settings.event_name; $('aBudget').value = d.settings.budget;
-  $('aDate').value = d.settings.exchange_date; $('aOpen').checked = d.settings.draw_open;
-  $('aCount').textContent = d.people.length;
-  const drawn = d.people.filter(p => p.has_drawn).length;
-  $('aRows').innerHTML = d.people.map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.email)}</td>
-    <td>${p.has_drawn ? '<span class="pill y">Has drawn</span>' : '<span class="pill n">Not drawn</span>'} ${p.locked ? '<span class="pill n">PIN locked</span>' : ''} ${p.wish_count ? '' : '<span class="pill n">No ideas</span>'}</td>
-    <td><button class="btn ghost small" data-pin="${esc(p.id)}">Reset PIN</button> ${d.settings.draw_open ? '' : `<button class="btn ghost small" data-del="${esc(p.id)}">Remove</button>`}</td></tr>`).join('')
-    || '<tr><td colspan="4" class="empty">No one has joined yet.</td></tr>';
-  if (d.settings.draw_open) msg('aMsg', `${drawn} of ${d.people.length} have drawn.`, true);
-  $('aRows').querySelectorAll('[data-pin]').forEach(b => b.onclick = () => {
+  $('aDate').value = d.settings.exchange_date;
+  $('aBranches').innerHTML = d.branches.map(b => {
+    const joined = b.people.filter(p => p.joined).length, drawn = b.people.filter(p => p.has_drawn).length;
+    const state = b.draw_open ? `<span class="pill y">Draw open · ${drawn}/${b.people.length} drawn</span>` : `<span class="pill n">Waiting · ${joined}/${b.people.length} joined</span>`;
+    return `<div class="branch"><div class="row"><h3 style="font-size:22px">${esc(b.name)}</h3>${state}</div>
+      <table class="stack"><tbody>${b.people.map(p => `<tr><td><b>${esc(p.name)}</b><div class="who">${esc(p.email || '')}</div></td>
+        <td>${!p.joined ? '<span class="pill n">Not joined</span>' : p.has_drawn ? '<span class="pill y">Has drawn</span>' : '<span class="pill y">Joined</span>'} ${p.locked ? '<span class="pill n">PIN locked</span>' : ''}</td>
+        <td style="text-align:right">${p.joined ? `<button class="btn ghost small" data-pin="${esc(p.id)}">Reset PIN</button>` : ''} ${b.started ? '' : `<button class="btn ghost small" data-del="${esc(p.id)}">Remove</button>`}</td></tr>`).join('')}</tbody></table>
+      ${b.started ? '' : `<div class="addrow"><input placeholder="Add a name to ${esc(b.name)}" aria-label="New name for ${esc(b.name)}" data-addin="${esc(b.name)}" maxlength="60"><button class="btn ghost small" data-add="${esc(b.name)}">Add</button></div>`}
+      ${b.draw_open ? '' : `<button class="btn ghost small full" data-open="${esc(b.name)}">Open ${esc(b.name)} draw now, without waiting</button>`}</div>`;
+  }).join('');
+  const root = $('aBranches');
+  root.querySelectorAll('[data-pin]').forEach(b => b.onclick = () => {
     const td = b.parentElement; td.innerHTML = `<div class="wish"><input inputmode="numeric" placeholder="New PIN" aria-label="New PIN"><button class="btn small">Set</button></div>`;
     td.querySelector('button').onclick = async () => { try { renderAdmin(await rpc('ss_admin_reset_pin', {p_code:adminCode, p_id:b.dataset.pin, p_pin:td.querySelector('input').value.trim()})); msg('aMsg', 'PIN reset. Tell them the new one in person.', true); } catch (e) { msg('aMsg', e.message); } };
   });
-  $('aRows').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
-    if (b.dataset.sure) { try { renderAdmin(await rpc('ss_admin_remove', {p_code:adminCode, p_id:b.dataset.del})); } catch (e) { msg('aMsg', e.message); } }
+  root.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (b.dataset.sure) { try { renderAdmin(await rpc('ss_admin_remove', {p_code:adminCode, p_id:b.dataset.del})); loadStatus(); } catch (e) { msg('aMsg', e.message); } }
     else { b.dataset.sure = 1; b.textContent = 'Tap again to remove'; }
+  });
+  root.querySelectorAll('[data-add]').forEach(b => b.onclick = async () => {
+    const v = root.querySelector(`[data-addin="${CSS.escape(b.dataset.add)}"]`).value.trim();
+    if (!v) return;
+    try { renderAdmin(await rpc('ss_admin_add', {p_code:adminCode, p_branch:b.dataset.add, p_name:v})); loadStatus(); msg('aMsg', `${v} added to ${b.dataset.add}.`, true); } catch (e) { msg('aMsg', e.message); }
+  });
+  root.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again: people who haven\'t joined can be drawn before adding ideas'; return; }
+    try { renderAdmin(await rpc('ss_admin_open_branch', {p_code:adminCode, p_branch:b.dataset.open})); loadStatus(); msg('aMsg', `${b.dataset.open} draw is open.`, true); } catch (e) { msg('aMsg', e.message); }
   });
 }
 $('aGo').onclick = () => busy($('aGo'), async () => {
@@ -324,8 +371,8 @@ $('aGo').onclick = () => busy($('aGo'), async () => {
 });
 $('aSave').onclick = () => busy($('aSave'), async () => {
   try {
-    const d = await rpc('ss_admin_settings', {p_code:adminCode, p_event_name:$('aName').value, p_exchange_date:$('aDate').value || null, p_budget:$('aBudget').value, p_draw_open:$('aOpen').checked});
-    renderAdmin(d); msg('aMsg', d.settings.draw_open ? 'Saved. The draw is open, people can pick now.' : 'Saved.', true); loadStatus();
+    const d = await rpc('ss_admin_settings', {p_code:adminCode, p_event_name:$('aName').value, p_exchange_date:$('aDate').value || null, p_budget:$('aBudget').value, p_draw_open:false});
+    renderAdmin(d); msg('aMsg', 'Saved.', true); loadStatus();
   } catch (e) { msg('aMsg', e.message); }
 });
 $('aMail').onclick = () => busy($('aMail'), async () => {
@@ -335,7 +382,6 @@ $('aMail').onclick = () => busy($('aMail'), async () => {
 // start -----------------------------------------------------------------
 (async () => {
   await loadStatus();
-  if (status?.draw_open) tab(false);
   if (creds) { try { me = await rpc('ss_me', {p_email:creds.email, p_pin:creds.pin}); showHome(); } catch { store.set('ss_creds', null); } }
 })();
 }
