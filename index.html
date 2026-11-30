@@ -108,7 +108,22 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
 @keyframes drift{to{transform:translateY(-4px) rotate(-1deg)}}
 .tag{box-shadow:0 0 0 0 rgba(232,176,75,.6);animation:pop .6s cubic-bezier(.2,1.4,.4,1),glow 2.4s 0.6s ease-in-out infinite alternate}
 @keyframes glow{to{box-shadow:0 0 28px 4px rgba(232,176,75,.45)}}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}#snowfall{display:none}}
+footer{padding:0 0 40px}
+.gifts{max-width:620px;margin:20px auto 0;padding:0 8px}
+.gifts svg{display:block;width:100%;height:auto;overflow:visible}
+.gift{transform-box:fill-box;transform-origin:50% 100%;cursor:pointer;pointer-events:auto}
+.gifts.on .gift{animation:drop .9s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--d)}
+.gifts:not(.on) .gift{opacity:0}
+.gifts.on .gift.landed{animation:none}
+.gift.wiggle{animation:wiggle .6s ease!important}
+@keyframes drop{from{transform:translateY(-120px) scale(.9);opacity:0}60%{opacity:1}}
+@keyframes wiggle{20%{transform:rotate(-7deg) scale(1.05)}45%{transform:rotate(6deg) translateY(-8px)}70%{transform:rotate(-3deg)}100%{transform:none}}
+.gift .lid{transform-box:fill-box;transform-origin:0 100%;transition:transform .35s}
+.gift:hover .lid{transform:rotate(-12deg) translateY(-6px)}
+.giftline{margin:6px 0 0;font:400 20px "Young Serif",Georgia,serif;color:var(--ink)}
+.sparkle{animation:spark 1.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes spark{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}#snowfall{display:none}.gifts .gift{opacity:1!important;animation:none!important}}
 @media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -198,7 +213,11 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
     </div>
   </section>
 </main>
-<footer><button id="openAdmin">Organiser tools</button></footer>
+<footer>
+  <div class="gifts" id="gifts" aria-hidden="true"></div>
+  <p class="giftline">See you at the exchange! 🎁</p>
+  <button id="openAdmin">Organiser tools</button>
+</footer>
 
 <script>
 {
@@ -450,6 +469,53 @@ if (!calm) {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+}
+
+// pile of presents in the footer ----------------------------------------------
+{
+  // [x, base, width, height, wrap, ribbon, dots, bow, delay]
+  const G = [
+    [40, 154, 70, 62, '#c8102e', '#e8b04b', false, false, 0],
+    [118, 156, 56, 44, '#1f7a4d', '#ff4a5e', true, true, .15],
+    [180, 158, 92, 80, '#e8b04b', '#c8102e', false, false, .05],
+    [280, 156, 60, 50, '#2e5fa8', '#ffffff', true, true, .25],
+    [346, 154, 44, 36, '#8f0a1f', '#e8b04b', false, true, .35],
+    [196, 78, 60, 40, '#f4f1ea', '#1f7a4d', true, true, .55],
+    [52, 92, 44, 32, '#1f7a4d', '#e8b04b', false, true, .5],
+  ];
+  const gift = ([x, base, w, h, wrap, rib, dots, bow, d], i) => {
+    const lidH = Math.max(9, h * .2), top = base - h, rw = Math.max(6, w * .14), cx0 = x + w / 2;
+    const pat = dots ? `<rect x="${x}" y="${top + lidH}" width="${w}" height="${h - lidH}" fill="url(#dots)"/>` : '';
+    const bowSvg = bow ? `<ellipse cx="${cx0 - w * .14}" cy="${top - 5}" rx="${w * .16}" ry="${w * .09}" fill="${rib}" transform="rotate(-24 ${cx0 - w * .14} ${top - 5})"/>
+      <ellipse cx="${cx0 + w * .14}" cy="${top - 5}" rx="${w * .16}" ry="${w * .09}" fill="${rib}" transform="rotate(24 ${cx0 + w * .14} ${top - 5})"/>
+      <circle cx="${cx0}" cy="${top - 2}" r="${Math.max(3.5, w * .07)}" fill="${rib}" stroke="rgba(0,0,0,.15)"/>` : '';
+    const cap = !bow ? `<path d="M${x - 4} ${top + 2} q${w * .2} -9 ${w * .45} -3 q${w * .25} -8 ${w * .55 + 8} 1 v4 h${-(w + 8)}z" fill="#fff"/>` : '';
+    return `<g class="gift" style="--d:${d}s">
+      <rect x="${x}" y="${top + lidH}" width="${w}" height="${h - lidH}" fill="${wrap}"/>${pat}
+      <rect x="${x + w * .7}" y="${top + lidH}" width="${w * .3}" height="${h - lidH}" fill="rgba(0,0,0,.14)"/>
+      <rect x="${cx0 - rw / 2}" y="${top + lidH}" width="${rw}" height="${h - lidH}" fill="${rib}"/>
+      <g class="lid">
+        <rect x="${x - 4}" y="${top}" width="${w + 8}" height="${lidH}" rx="2" fill="${wrap}"/>
+        <rect x="${x - 4}" y="${top + lidH - 3}" width="${w + 8}" height="3" fill="rgba(0,0,0,.18)"/>
+        <rect x="${cx0 - rw / 2}" y="${top}" width="${rw}" height="${lidH}" fill="${rib}"/>${cap}${bowSvg}
+      </g></g>`;
+  };
+  const sparkles = [[20, 60], [150, 40], [300, 70], [380, 100], [250, 30]].map(([x, y], i) =>
+    `<path class="sparkle" style="animation-delay:${i * .37}s" d="M${x} ${y - 7}L${x + 2} ${y - 2}L${x + 7} ${y}L${x + 2} ${y + 2}L${x} ${y + 7}L${x - 2} ${y + 2}L${x - 7} ${y}L${x - 2} ${y - 2}Z" fill="#e8b04b"/>`).join('');
+  $('gifts').innerHTML = `<svg viewBox="0 0 400 172" role="img" aria-label="A pile of wrapped presents in the snow">
+    <defs><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="rgba(255,255,255,.55)"/><circle cx="8" cy="8" r="1.2" fill="rgba(255,255,255,.4)"/></pattern></defs>
+    <ellipse cx="200" cy="160" rx="190" ry="10" fill="rgba(0,0,0,.12)"/>
+    ${sparkles}${G.map(gift).join('')}
+    <path d="M0 172 L0 156 Q60 146 120 154 Q200 162 270 152 Q340 144 400 153 L400 172Z" fill="#fff" stroke="rgba(120,150,180,.35)"/>
+    <path d="M20 160 q30 -4 60 0 M240 162 q40 -5 80 -1" stroke="rgba(120,150,180,.35)" fill="none"/>
+  </svg>`;
+  const pile = $('gifts');
+  const pileObs = new IntersectionObserver(es => { if (es[0].isIntersecting) { pile.classList.add('on'); pileObs.disconnect(); } }, {threshold: .3});
+  pileObs.observe(pile);
+  pile.querySelectorAll('.gift').forEach(g => g.addEventListener('click', () => {
+    g.classList.remove('wiggle'); void g.getBoundingClientRect(); g.classList.add('wiggle');
+  }));
+  pile.addEventListener('animationend', e => { const g = e.target.closest?.('.gift'); if (!g) return; if (e.animationName === 'drop') g.classList.add('landed'); g.classList.remove('wiggle'); });
 }
 
 // start -----------------------------------------------------------------
