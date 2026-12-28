@@ -108,6 +108,30 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
 @keyframes drift{to{transform:translateY(-4px) rotate(-1deg)}}
 .tag{box-shadow:0 0 0 0 rgba(232,176,75,.6);animation:pop .6s cubic-bezier(.2,1.4,.4,1),glow 2.4s 0.6s ease-in-out infinite alternate}
 @keyframes glow{to{box-shadow:0 0 28px 4px rgba(232,176,75,.45)}}
+/* party */
+.party{position:relative;overflow:hidden;border:2px solid var(--gold)}
+.pbanner{position:absolute;left:0;right:0;top:0;height:70px;pointer-events:none;opacity:.9}
+.pbanner svg{width:100%;height:100%}
+.kicker{margin:34px 0 4px;font-weight:700;font-size:14px;color:var(--red)}
+.party h2{font-size:clamp(30px,7vw,40px)}
+.pfacts .chip{background:var(--bg);border-color:var(--line);color:var(--ink)}
+.pfacts .chip b{color:var(--red)}
+.lockbox{display:flex;gap:12px;align-items:center;margin:18px 0 6px;padding:14px 16px;border-radius:12px;background:var(--bg);border:1.5px dashed var(--line);color:var(--muted)}
+.lockbox svg{flex:none;color:var(--gold)}
+.lockbox b{color:var(--ink)}
+.venue{margin:18px 0 6px;padding:18px;border-radius:14px;background:var(--paper);color:#2a1d12;border:2px solid var(--gold);animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+.venue .vname{font:400 26px "Young Serif",Georgia,serif;margin:2px 0 4px;color:var(--red2)}
+.venue a{color:#0f3d2e;font-weight:600}
+.yn button{flex:1 1 180px}
+.yn button[data-v=no][aria-pressed=true]{background:var(--muted);border-color:var(--muted)}
+.already{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.already summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.conf{animation:fall 3.2s linear infinite}
+@keyframes fall{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(90px) rotate(260deg)}}
+.rsvpgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.rsvpgrid div{background:var(--bg);border-radius:10px;padding:10px;text-align:center}
+.rsvpgrid b{display:block;font:400 26px "Young Serif",Georgia,serif}
+@media(prefers-reduced-motion:reduce){.conf{animation:none}}
 footer{padding:0 0 40px}
 .gifts{max-width:620px;margin:20px auto 0;padding:0 8px}
 .gifts svg{display:block;width:100%;height:auto;overflow:visible}
@@ -142,6 +166,39 @@ footer{padding:0 0 40px}
 <canvas id="snowfall" aria-hidden="true"></canvas>
 
 <main>
+  <!-- end of year party -->
+  <section class="card party" id="party">
+    <div class="pbanner" aria-hidden="true"><svg viewBox="0 0 400 70" preserveAspectRatio="none"><g id="confetti"></g></svg></div>
+    <p class="kicker">You're invited</p>
+    <h2 id="pTitle">End of Year Party</h2>
+    <div class="facts pfacts" id="pFacts"></div>
+    <div class="lockbox" id="pLock">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/></svg>
+      <div><b>Location is secret</b><br><span class="hint">It's revealed here and sent to your email once you RSVP yes.</span></div>
+    </div>
+    <div id="pResult"></div>
+    <form id="pForm">
+      <label>Your branch</label>
+      <div class="pick" id="pBranches"></div>
+      <div id="pNameWrap" hidden><label>Tap your name</label><div class="pick" id="pNames"></div></div>
+      <label for="pEmail">Email <span class="hint">· we'll send the location here</span></label>
+      <input id="pEmail" type="email" autocomplete="email" required>
+      <label>Will you be there?</label>
+      <div class="pick yn" id="pYN">
+        <button type="button" data-v="yes" aria-pressed="false">Yes, I'll be there 🎉</button>
+        <button type="button" data-v="no" aria-pressed="false">Sorry, can't make it</button>
+      </div>
+      <label for="pNote">Anything we should know? <span class="hint">· optional, e.g. food allergies</span></label>
+      <input id="pNote" maxlength="300">
+      <button class="btn full" id="pGo">Send my RSVP</button>
+      <div id="pMsg"></div>
+    </form>
+    <details class="already" id="pAlready">
+      <summary>Already RSVPed? See the location</summary>
+      <div class="addrow"><input id="pLookEmail" type="email" placeholder="Your email" aria-label="Email you RSVPed with"><button class="btn small" id="pLook">Show</button></div>
+      <div id="pLookMsg"></div>
+    </details>
+  </section>
   <!-- signed out -->
   <section class="card" id="auth">
     <div class="tabs" role="tablist">
@@ -210,6 +267,23 @@ footer{padding:0 0 40px}
       <div id="aMsg"></div>
       <p class="sub" style="margin:22px 0 0">Each branch draws on its own. A branch opens by itself once everyone in it has joined. You can see who has drawn, never who they drew.</p>
       <div id="aBranches"></div>
+      <div class="branch" id="aParty">
+        <h3 style="font-size:24px">End of Year Party</h3>
+        <p class="sub" style="margin:4px 0 0">The venue, address and map link are only shown to people who RSVP yes.</p>
+        <div class="grid2">
+          <div><label for="ptTitle">Party name</label><input id="ptTitle"></div>
+          <div><label for="ptDate">Party date</label><input id="ptDate" type="date"></div>
+          <div><label for="ptTime">Time</label><input id="ptTime" placeholder="e.g. 4pm till late"></div>
+          <div><label for="ptDeadline">RSVP closes</label><input id="ptDeadline" type="datetime-local"></div>
+          <div><label for="ptVenue">Venue (secret)</label><input id="ptVenue" placeholder="e.g. The Garden Lounge"></div>
+          <div><label for="ptAddress">Address (secret)</label><input id="ptAddress"></div>
+          <div><label for="ptMap">Google Maps link (secret)</label><input id="ptMap" type="url" placeholder="https://maps.google.com/…"></div>
+          <div><label for="ptNotes">Dress code or notes</label><input id="ptNotes" placeholder="e.g. Dress code: red & gold"></div>
+        </div>
+        <button class="btn full" id="ptSave">Save party details</button>
+        <div id="ptMsg"></div>
+        <div id="ptList"></div>
+      </div>
     </div>
   </section>
 </main>
@@ -259,15 +333,24 @@ function fmtDate(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB
 function daysTo(d) { const t = new Date(d + 'T00:00:00'), n = new Date(); n.setHours(0,0,0,0); return Math.round((t - n) / 864e5); }
 function renderHeader() {
   if (!status) return;
-  $('title').textContent = status.event_name; document.title = status.event_name;
   const left = daysTo(status.exchange_date);
+  if (left < 0 && party) {
+    // Secret Santa is over: the header now leads with the party
+    $('title').textContent = party.title; document.title = party.title;
+    $('facts').innerHTML = [party.date ? `<b>${esc(fmtDate(party.date))}</b>` : 'Date <b>coming soon</b>',
+      party.open ? `RSVP by <b>${esc(fmtDeadline(party.deadline))}</b>` : '<b>RSVPs closed</b>', `<b>${party.going}</b> going`]
+      .map(t => `<span class="chip">${t}</span>`).join('');
+    $('tabJoin').hidden = true; tab(false); $('tabIn').textContent = 'Secret Santa: sign in to see your match';
+    return;
+  }
+  $('title').textContent = status.event_name; document.title = status.event_name;
   const when = left > 1 ? `${left} days to go` : left === 1 ? 'Tomorrow!' : left === 0 ? 'Today!' : 'Done for this year';
   $('facts').innerHTML = [
     `Exchange <b>${esc(fmtDate(status.exchange_date))}</b>`, `Budget <b>${esc(status.budget)}</b>`,
     `<b>${esc(when)}</b>`, `<b>${status.joined}</b> of ${status.total} joined`
   ].map(t => `<span class="chip">${t}</span>`).join('');
 }
-async function loadStatus() { try { status = await rpc('ss_status'); renderHeader(); renderPicker(); } catch {} }
+async function loadStatus() { try { status = await rpc('ss_status'); renderHeader(); renderPicker(); renderPPicker?.(); } catch {} }
 
 // pick branch, then your name ----------------------------------------------
 let pickBranch = null, pickName = null;
@@ -406,7 +489,7 @@ function renderAdmin(d) {
   });
 }
 $('aGo').onclick = () => busy($('aGo'), async () => {
-  try { adminCode = $('aCode').value.trim(); renderAdmin(await rpc('ss_admin_overview', {p_code:adminCode})); msg('aMsg'); }
+  try { adminCode = $('aCode').value.trim(); renderAdmin(await rpc('ss_admin_overview', {p_code:adminCode})); msg('aMsg'); loadPartyAdmin(); }
   catch (e) { msg('aMsg', e.message); $('aLogin').append($('aMsg')); }
 });
 $('aSave').onclick = () => busy($('aSave'), async () => {
@@ -518,8 +601,120 @@ if (!calm) {
   pile.addEventListener('animationend', e => { const g = e.target.closest?.('.gift'); if (!g) return; if (e.animationName === 'drop') g.classList.add('landed'); g.classList.remove('wiggle'); });
 }
 
+// end of year party -----------------------------------------------------------
+let party = null, pB = null, pN = null, pYes = null;
+const fmtDeadline = d => new Date(d).toLocaleString('en-GB', {weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit', timeZone:'Africa/Lagos'});
+{
+  const cols = ['#c8102e', '#e8b04b', '#1f7a4d', '#2e5fa8', '#ff7aa2'];
+  $('confetti').innerHTML = Array.from({length: 26}, (_, i) => {
+    const x = (i * 157) % 400, w = 4 + (i % 3) * 2, d = (i % 7) * .45;
+    return `<rect class="conf" x="${x}" y="${-10 - (i % 5) * 8}" width="${w}" height="${w * 1.6}" rx="1" fill="${cols[i % 5]}" style="animation-delay:${d}s;animation-duration:${2.6 + (i % 4) * .5}s;transform-box:fill-box;transform-origin:center"/>`;
+  }).join('');
+}
+function renderPartyFacts() {
+  if (!party) return;
+  $('pTitle').textContent = party.title;
+  const chips = [
+    party.date ? `<b>${esc(fmtDate(party.date))}</b>` : 'Date <b>to be announced</b>',
+    party.time ? `<b>${esc(party.time)}</b>` : '',
+    party.open ? `RSVP by <b>${esc(fmtDeadline(party.deadline))}</b>` : '<b>RSVPs closed</b>',
+    `<b>${party.going}</b> going`
+  ].filter(Boolean);
+  $('pFacts').innerHTML = chips.map(t => `<span class="chip">${t}</span>`).join('');
+  if (party.notes) $('pFacts').insertAdjacentHTML('beforeend', `<span class="chip">${esc(party.notes)}</span>`);
+  if (!party.open) { $('pForm').hidden = true; if (!$('pResult').innerHTML) msg('pResult', 'RSVPs have closed. Already RSVPed? Enter your email below to see the location.'); }
+}
+function renderPPicker() {
+  const bs = status?.branches || [];
+  $('pBranches').innerHTML = bs.map(b => `<button type="button" data-b="${esc(b.name)}" aria-pressed="${b.name === pB}">${esc(b.name)}</button>`).join('');
+  $('pBranches').querySelectorAll('button').forEach(x => x.onclick = () => { pB = x.dataset.b; pN = null; renderPPicker(); });
+  const b = bs.find(x => x.name === pB);
+  $('pNameWrap').hidden = !b;
+  if (b) {
+    $('pNames').innerHTML = b.people.map(p => `<button type="button" data-n="${esc(p.name)}" aria-pressed="${p.name === pN}">${esc(p.name)}</button>`).join('')
+      + `<p class="hint" style="width:100%;margin:4px 0 0">Name missing? Ask the organiser to add you.</p>`;
+    $('pNames').querySelectorAll('button').forEach(x => x.onclick = () => { pN = x.dataset.n; renderPPicker(); });
+  }
+}
+$('pYN').querySelectorAll('button').forEach(b => b.onclick = () => {
+  pYes = b.dataset.v === 'yes';
+  $('pYN').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+function showRsvp(r) {
+  party = r.party; renderPartyFacts(); renderHeader();
+  const change = `<button type="button" class="btn ghost small" id="pChange" style="margin-top:12px">Change my RSVP</button>`;
+  if (r.attending) {
+    const p = r.party;
+    $('pLock').hidden = true;
+    $('pResult').innerHTML = `<div class="ok">You're on the list, ${esc(r.name)}! We've emailed you the details too.</div>
+      <div class="venue"><div class="hint" style="color:#7a6a55">The location</div>
+      ${p.venue ? `<div class="vname">${esc(p.venue)}</div>${p.address ? `<div>${esc(p.address)}</div>` : ''}
+        ${p.map_url && /^https?:\/\//i.test(p.map_url) ? `<p style="margin:10px 0 0"><a href="${esc(p.map_url)}" target="_blank" rel="noopener">Open in Google Maps →</a></p>` : ''}`
+        : `<div class="vname">Being finalised</div><div>We'll email you the moment it's set. You can also check back here.</div>`}
+      <p class="hint" style="color:#7a6a55;margin:10px 0 0">Please keep the location to RSVPed guests only.</p></div>${change}`;
+  } else {
+    $('pLock').hidden = false;
+    $('pResult').innerHTML = `<div class="ok">Thanks for letting us know, ${esc(r.name)}. We'll miss you! You can change your mind before the RSVP closes.</div>${party.open ? change : ''}`;
+  }
+  $('pForm').hidden = true; $('pAlready').hidden = true;
+  const ch = $('pChange');
+  if (ch) ch.onclick = () => {
+    pB = r.branch; pN = r.name; renderPPicker();
+    $('pYN').querySelector(`[data-v="${r.attending ? 'yes' : 'no'}"]`).click();
+    $('pNote').value = r.note || ''; $('pEmail').value = store.get('ss_rsvp_email') || '';
+    $('pForm').hidden = false; $('pResult').innerHTML = ''; $('pLock').hidden = false;
+  };
+}
+$('pForm').onsubmit = e => { e.preventDefault(); busy($('pGo'), async () => {
+  msg('pMsg');
+  if (!pB || !pN) return msg('pMsg', 'Pick your branch and tap your name.');
+  if (pYes === null) return msg('pMsg', 'Tell us if you can make it.');
+  try {
+    const r = await rpc('ss_rsvp', {p_branch:pB, p_name:pN, p_email:$('pEmail').value, p_attending:pYes, p_note:$('pNote').value});
+    store.set('ss_rsvp_email', $('pEmail').value.trim().toLowerCase()); showRsvp(r);
+    $('party').scrollIntoView({behavior:'smooth', block:'start'});
+  } catch (err) { msg('pMsg', err.message); }
+}); };
+$('pLook').onclick = () => busy($('pLook'), async () => {
+  try { const r = await rpc('ss_rsvp_lookup', {p_email:$('pLookEmail').value}); store.set('ss_rsvp_email', $('pLookEmail').value.trim().toLowerCase()); showRsvp(r); }
+  catch (e) { msg('pLookMsg', e.message); }
+});
+async function loadParty() {
+  try { party = await rpc('ss_party'); renderPartyFacts(); renderHeader(); }
+  catch { $('pForm').hidden = true; $('pAlready').hidden = true; msg('pResult', 'RSVPs open very soon. Check back shortly!'); return; }
+  const saved = store.get('ss_rsvp_email');
+  if (saved) { try { showRsvp(await rpc('ss_rsvp_lookup', {p_email:saved})); } catch {} }
+}
+
+// organiser: party
+const toLocalInput = iso => { const d = new Date(iso); const z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
+function renderPartyAdmin(d) {
+  const p = d.party;
+  $('ptTitle').value = p.title; $('ptDate').value = p.date || ''; $('ptTime').value = p.time || '';
+  $('ptDeadline').value = toLocalInput(p.deadline); $('ptVenue').value = p.venue || ''; $('ptAddress').value = p.address || '';
+  $('ptMap').value = p.map_url || ''; $('ptNotes').value = p.notes || '';
+  $('ptList').innerHTML = `<div class="rsvpgrid"><div><b>${d.going}</b>Going</div><div><b>${d.not_going}</b>Not going</div><div><b>${d.no_reply}</b>No reply</div></div>`
+    + d.branches.map(b => `<h4 style="margin:16px 0 4px">${esc(b.name)} <span class="hint">· ${b.people.filter(x => x.attending).length} going</span></h4>
+      <table class="stack"><tbody>${b.people.map(x => `<tr><td><b>${esc(x.name)}</b>${x.note ? `<div class="who">${esc(x.note)}</div>` : ''}</td>
+        <td style="text-align:right">${x.attending === true ? '<span class="pill y">Going</span>' : x.attending === false ? '<span class="pill n">Not going</span>' : '<span class="pill n">No reply</span>'}</td></tr>`).join('')}</tbody></table>`).join('');
+}
+async function loadPartyAdmin() {
+  try { renderPartyAdmin(await rpc('ss_admin_rsvps', {p_code:adminCode})); }
+  catch { $('ptList').innerHTML = '<p class="empty">Party RSVPs aren\'t set up in the database yet.</p>'; }
+}
+$('ptSave').onclick = () => busy($('ptSave'), async () => {
+  msg('ptMsg');
+  try {
+    const dl = $('ptDeadline').value ? new Date($('ptDeadline').value).toISOString() : null;
+    renderPartyAdmin(await rpc('ss_admin_party', {p_code:adminCode, p_title:$('ptTitle').value, p_date:$('ptDate').value || null, p_time:$('ptTime').value,
+      p_venue:$('ptVenue').value, p_address:$('ptAddress').value, p_map_url:$('ptMap').value, p_notes:$('ptNotes').value, p_deadline:dl}));
+    msg('ptMsg', 'Party details saved.', true); loadParty();
+  } catch (e) { msg('ptMsg', e.message); }
+});
+
 // start -----------------------------------------------------------------
 (async () => {
+  loadParty();
   await loadStatus();
   if (creds) { try { me = await rpc('ss_me', {p_email:creds.email, p_pin:creds.pin}); showHome(); } catch { store.set('ss_creds', null); } }
 })();
