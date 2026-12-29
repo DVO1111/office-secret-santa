@@ -7,7 +7,10 @@ alter table public.settings
   add column if not exists party_address text not null default '',
   add column if not exists party_map_url text not null default '',
   add column if not exists party_notes text not null default '',
-  add column if not exists rsvp_deadline timestamptz not null default '2027-01-02 23:59:59+01';
+  add column if not exists rsvp_deadline timestamptz not null default '2026-12-31 23:59:59+01';
+
+-- party Sat 2 Jan 2027; RSVPs close end of Thu 31 Dec (Lagos time); venue to be announced
+update public.settings set party_date = '2027-01-02', rsvp_deadline = '2026-12-31 23:59:59+01' where id = 1;
 
 create table if not exists public.rsvps (
   participant_id uuid primary key references public.participants(id) on delete cascade,
@@ -82,14 +85,21 @@ end $$;
 create or replace function public.ss_admin_party(p_code text, p_title text, p_date date, p_time text, p_venue text,
   p_address text, p_map_url text, p_notes text, p_deadline timestamptz) returns jsonb
 language plpgsql security definer set search_path = '' as $$
+declare before public.settings; after public.settings;
 begin
   perform public._admin(p_code);
+  select * into before from public.settings where id = 1;
   update public.settings set
     party_title = coalesce(nullif(trim(p_title), ''), party_title), party_date = p_date,
     party_time = coalesce(trim(p_time), ''), party_venue = coalesce(trim(p_venue), ''),
     party_address = coalesce(trim(p_address), ''), party_map_url = coalesce(trim(p_map_url), ''),
     party_notes = coalesce(trim(p_notes), ''), rsvp_deadline = coalesce(p_deadline, rsvp_deadline)
-  where id = 1;
+  where id = 1 returning * into after;
+  -- venue announced or changed: email everyone who said yes
+  if after.party_venue <> '' and (after.party_venue, after.party_address, after.party_map_url)
+     is distinct from (before.party_venue, before.party_address, before.party_map_url) then
+    perform public._notify('venue', null);
+  end if;
   return public.ss_admin_rsvps(p_code);
 end $$;
 

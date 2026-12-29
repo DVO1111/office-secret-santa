@@ -622,6 +622,9 @@ function renderPartyFacts() {
   ].filter(Boolean);
   $('pFacts').innerHTML = chips.map(t => `<span class="chip">${t}</span>`).join('');
   if (party.notes) $('pFacts').insertAdjacentHTML('beforeend', `<span class="chip">${esc(party.notes)}</span>`);
+  $('pLock').querySelector('div').innerHTML = party.venue_announced
+    ? '<b>Location is secret</b><br><span class="hint">It\'s revealed here and sent to your email once you RSVP yes.</span>'
+    : '<b>Venue to be announced</b><br><span class="hint">RSVP yes and we\'ll email you the location the moment it\'s revealed. It will also show here.</span>';
   if (!party.open) { $('pForm').hidden = true; if (!$('pResult').innerHTML) msg('pResult', 'RSVPs have closed. Already RSVPed? Enter your email below to see the location.'); }
 }
 function renderPPicker() {
@@ -646,11 +649,11 @@ function showRsvp(r) {
   if (r.attending) {
     const p = r.party;
     $('pLock').hidden = true;
-    $('pResult').innerHTML = `<div class="ok">You're on the list, ${esc(r.name)}! We've emailed you the details too.</div>
+    $('pResult').innerHTML = `<div class="ok">You're on the list, ${esc(r.name)}! ${p.venue ? "We've emailed you the details too." : "We've emailed you a confirmation."}</div>
       <div class="venue"><div class="hint" style="color:#7a6a55">The location</div>
       ${p.venue ? `<div class="vname">${esc(p.venue)}</div>${p.address ? `<div>${esc(p.address)}</div>` : ''}
         ${p.map_url && /^https?:\/\//i.test(p.map_url) ? `<p style="margin:10px 0 0"><a href="${esc(p.map_url)}" target="_blank" rel="noopener">Open in Google Maps →</a></p>` : ''}`
-        : `<div class="vname">Being finalised</div><div>We'll email you the moment it's set. You can also check back here.</div>`}
+        : `<div class="vname">To be announced</div><div>The venue hasn't been revealed yet. We'll email you the moment it is, and it will show here too.</div>`}
       <p class="hint" style="color:#7a6a55;margin:10px 0 0">Please keep the location to RSVPed guests only.</p></div>${change}`;
   } else {
     $('pLock').hidden = false;
