@@ -86,6 +86,7 @@ th{font-size:13px;color:var(--muted);font-weight:600}
 .pill{font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap}
 .pill.y{background:light-dark(#e6f3ec,#123d2c);color:light-dark(#0f5132,#a8e6c4)}
 .pill.n{background:var(--bg);color:var(--muted)}
+.pill.r{background:light-dark(#fde8ea,#3a1218);color:light-dark(#a50d26,#ffb3be);font-weight:600}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
 .switch{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:600}
 .switch input{width:22px;height:22px;min-height:0}
@@ -123,13 +124,15 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
 .venue .vname{font:400 26px "Young Serif",Georgia,serif;margin:2px 0 4px;color:var(--red2)}
 .venue a{color:#0f3d2e;font-weight:600}
 .yn button{flex:1 1 180px}
-.yn button[data-v=no][aria-pressed=true]{background:var(--muted);border-color:var(--muted)}
+.yn button[data-v=no][aria-pressed=true]{background:var(--red);border-color:var(--red)}
 .already{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 .already summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .conf{animation:fall 3.2s linear infinite}
 @keyframes fall{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(90px) rotate(260deg)}}
 .rsvpgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 .rsvpgrid div{background:var(--bg);border-radius:10px;padding:10px;text-align:center}
+.rsvpgrid .g{background:light-dark(#e6f3ec,#123d2c);color:light-dark(#0f5132,#a8e6c4)}
+.rsvpgrid .r{background:light-dark(#fde8ea,#3a1218);color:light-dark(#a50d26,#ffb3be)}
 .rsvpgrid b{display:block;font:400 26px "Young Serif",Georgia,serif}
 @media(prefers-reduced-motion:reduce){.conf{animation:none}}
 footer{padding:0 0 40px}
@@ -696,10 +699,10 @@ function renderPartyAdmin(d) {
   $('ptTitle').value = p.title; $('ptDate').value = p.date || ''; $('ptTime').value = p.time || '';
   $('ptDeadline').value = toLocalInput(p.deadline); $('ptVenue').value = p.venue || ''; $('ptAddress').value = p.address || '';
   $('ptMap').value = p.map_url || ''; $('ptNotes').value = p.notes || '';
-  $('ptList').innerHTML = `<div class="rsvpgrid"><div><b>${d.going}</b>Going</div><div><b>${d.not_going}</b>Not going</div><div><b>${d.no_reply}</b>No reply</div></div>`
+  $('ptList').innerHTML = `<div class="rsvpgrid"><div class="g"><b>${d.going}</b>Going</div><div class="r"><b>${d.not_going}</b>Not going</div><div><b>${d.no_reply}</b>No reply</div></div>`
     + d.branches.map(b => `<h4 style="margin:16px 0 4px">${esc(b.name)} <span class="hint">· ${b.people.filter(x => x.attending).length} going</span></h4>
       <table class="stack"><tbody>${b.people.map(x => `<tr><td><b>${esc(x.name)}</b>${x.note ? `<div class="who">${esc(x.note)}</div>` : ''}</td>
-        <td style="text-align:right">${x.attending === true ? '<span class="pill y">Going</span>' : x.attending === false ? '<span class="pill n">Not going</span>' : '<span class="pill n">No reply</span>'}</td></tr>`).join('')}</tbody></table>`).join('');
+        <td style="text-align:right">${x.attending === true ? '<span class="pill y">Going</span>' : x.attending === false ? '<span class="pill r">Not going</span>' : '<span class="pill n">No reply</span>'}</td></tr>`).join('')}</tbody></table>`).join('');
 }
 async function loadPartyAdmin() {
   try { renderPartyAdmin(await rpc('ss_admin_rsvps', {p_code:adminCode})); }
