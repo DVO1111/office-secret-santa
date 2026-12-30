@@ -7,15 +7,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* light and dark colours as plain variables so every Safari version can read them */
+:root{--ld0:#f6f3ee;--ld1:#fff;--ld2:#1c1512;--ld3:#6b5f58;--ld4:#e6ddd3;--ld5:#fffaf0;--ld6:#fde8ea;--ld7:#8a0c20;--ld8:#e6f3ec;--ld9:#0f5132;--ld10:#a50d26}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ld0:#0b1f18;--ld1:#123128;--ld2:#f3ede4;--ld3:#a9b8ae;--ld4:#24483c;--ld5:#f4ead6;--ld6:#3a1218;--ld7:#ffb3be;--ld8:#123d2c;--ld9:#a8e6c4;--ld10:#ffb3be}}
+:root[data-theme=dark]{--ld0:#0b1f18;--ld1:#123128;--ld2:#f3ede4;--ld3:#a9b8ae;--ld4:#24483c;--ld5:#f4ead6;--ld6:#3a1218;--ld7:#ffb3be;--ld8:#123d2c;--ld9:#a8e6c4;--ld10:#ffb3be}
+
 /* VOICE: warm, playful, office-friendly; short sentences
    IDEA: a folded-paper name draw from a Santa hat
    PICTURE: the hat of folded slips you tap, which flips into a gift tag
    COLOUR and TYPE: holly green field, berry red action, gold tag string; Young Serif + Figtree
    LAYOUT: one calm column, header band with date/budget, then the step you're on */
 :root{color-scheme:light dark;
-  --bg:light-dark(#f6f3ee,#0b1f18);--card:light-dark(#fff,#123128);--ink:light-dark(#1c1512,#f3ede4);
-  --muted:light-dark(#6b5f58,#a9b8ae);--line:light-dark(#e6ddd3,#24483c);
-  --green:#0f3d2e;--red:#c8102e;--red2:#9e0c24;--gold:#e8b04b;--paper:light-dark(#fffaf0,#f4ead6)}
+  --bg:var(--ld0);--card:var(--ld1);--ink:var(--ld2);
+  --muted:var(--ld3);--line:var(--ld4);
+  --green:#0f3d2e;--red:#c8102e;--red2:#9e0c24;--gold:#e8b04b;--paper:var(--ld5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -46,8 +51,8 @@ input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1p
 .btn.ghost:hover{background:var(--bg)}
 .btn.small{min-height:40px;padding:8px 14px;font-size:14px}
 .full{width:100%;margin-top:22px}
-.err{background:light-dark(#fde8ea,#3a1218);color:light-dark(#8a0c20,#ffb3be);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:15px}
-.ok{background:light-dark(#e6f3ec,#123d2c);color:light-dark(#0f5132,#a8e6c4);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:15px}
+.err{background:var(--ld6);color:var(--ld7);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:15px}
+.ok{background:var(--ld8);color:var(--ld9);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:15px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .who{font-size:14px;color:var(--muted)}
 ul.list{margin:8px 0 0;padding-left:20px}ul.list li{margin:4px 0}
@@ -74,7 +79,7 @@ ul.list{margin:8px 0 0;padding-left:20px}ul.list li{margin:4px 0}
 .pick button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 .pick button:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}
 .names span.wait{border-style:dashed;color:var(--muted)}
-.names span.in{background:light-dark(#e6f3ec,#123d2c);border-color:transparent}
+.names span.in{background:var(--ld8);border-color:transparent}
 .bar{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:var(--green)}
 .branch{border-top:1px solid var(--line);padding-top:18px;margin-top:22px}
 .addrow{display:flex;gap:8px;margin-top:10px}.addrow button{flex:none}
@@ -84,9 +89,9 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
 td,th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 th{font-size:13px;color:var(--muted);font-weight:600}
 .pill{font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.pill.y{background:light-dark(#e6f3ec,#123d2c);color:light-dark(#0f5132,#a8e6c4)}
+.pill.y{background:var(--ld8);color:var(--ld9)}
 .pill.n{background:var(--bg);color:var(--muted)}
-.pill.r{background:light-dark(#fde8ea,#3a1218);color:light-dark(#a50d26,#ffb3be);font-weight:600}
+.pill.r{background:var(--ld6);color:var(--ld10);font-weight:600}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
 .switch{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:600}
 .switch input{width:22px;height:22px;min-height:0}
@@ -131,8 +136,8 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
 @keyframes fall{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(90px) rotate(260deg)}}
 .rsvpgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 .rsvpgrid div{background:var(--bg);border-radius:10px;padding:10px;text-align:center}
-.rsvpgrid .g{background:light-dark(#e6f3ec,#123d2c);color:light-dark(#0f5132,#a8e6c4)}
-.rsvpgrid .r{background:light-dark(#fde8ea,#3a1218);color:light-dark(#a50d26,#ffb3be)}
+.rsvpgrid .g{background:var(--ld8);color:var(--ld9)}
+.rsvpgrid .r{background:var(--ld6);color:var(--ld10)}
 .rsvpgrid b{display:block;font:400 26px "Young Serif",Georgia,serif}
 @media(prefers-reduced-motion:reduce){.conf{animation:none}}
 footer{padding:0 0 40px}
